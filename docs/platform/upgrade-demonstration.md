@@ -140,6 +140,10 @@ supported CRD custody and ingress migration; stage-specific stateful
 recovery and capacity; final presentation demonstration scope. No changes
 to live resources were performed during this observation.
 
+## Owner decision — Big Bang-first networking (2026-12-05)
+
+Prefer Big Bang-managed networking components: Istio, Kubernetes Gateway API and bb-common policy integration. Existing RKE2-managed Traefik is a migration baseline, not part of the intended final platform. Resolve supported lifecycle ownership for shared CRDs and preserve current service availability through the transition. No removal, installation, live configuration changes or implementation authorization follows from this decision.
+
 ## 2. How we demonstrate it works
 
 1. **Documentation-first (this runbook):** the operator does not need AI or a
