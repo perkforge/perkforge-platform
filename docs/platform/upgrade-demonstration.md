@@ -78,6 +78,68 @@ restore decision, and a human approval checkpoint. Retarget the existing queue
 drafts #536/#537/#540/#546 rather than treat them as approved isolated upgrades.
 The final sequence follows the matrix, not the order in this table.
 
+## 1b. Observed baseline and candidate dependency order
+
+Read-only lab review on 2026-12-05 UTC: RHEL 10.2 on three Ready nodes,
+RKE2/Kubernetes v1.36.5+rke2r1, Rancher chart 2.15.2, Big Bang 3.35.1,
+Flux controllers helm 1.6.4 / kustomize 1.9.5 / source 1.9.5 /
+notification 1.9.4; current platform release v0.50.0 reconciled Ready.
+Installed Longhorn 1.13.0, OpenBao chart 0.30.6, CNPG chart 0.29.1,
+Nextcloud chart 9.4.1. Big Bang and the 24 other observed active HelmReleases
+were Ready; the separately staged tenant runner was not active. Readiness
+does not prove a complete functional or restore baseline. This is sanitized
+evidence, not a promise of ongoing live state.
+
+The current cluster already has Gateway API CRDs from its distribution
+ingress package, with Traefik and Canal present, but no accepted GatewayClass
+or Istio control/data-plane workloads observed. Do not install a second
+CRD owner or remove the existing ingress on the assumption that changing
+controllers is harmless. Before implementation, confirm the release-specific
+RKE2 transition procedure, Big Bang chart ownership and preservation of
+stored resources, review the rendered routes and test disposable fixtures.
+
+Proposed review order (not yet an approved upgrade sequence):
+
+1. Freeze the baseline and compatibility matrix; retain RHEL 10.2 and
+   Kubernetes 1.36 unless an exact supported constraint requires a change.
+   Review RKE2 patch, Rancher and Flux as separate gates, not automatic
+   prerequisites. Big Bang 4.2 release notes also call out newer Flux
+   controllers; align the actual Flux pins and CLI with each chosen parent
+   release. Preserve maintenance/recovery gates and prove independent
+   stateful restoration.
+2. Upstream prescribes 3.35.1 as the starting point for 4.0 migration; we
+   have reached that baseline. Candidate Big Bang sequence is
+   3.35.1 → 4.0.0 → 4.1.1 → 4.2.0. The release notes identify those previous
+   versions as supported starting points for the respective hops. Review
+   every intervening release, not just endpoints; render and inspect exact
+   migrated package values in disposable environments with the upstream
+   migration guide, including the prescribed ambient infrastructure on 4.0.
+3. Resolve RKE2-owned Gateway API CRDs versus the Big Bang package/controller
+   before the ambient transition; decide the supported ownership model,
+   route migration and resource sizing. Retain existing ingress availability
+   until staged validation and owner approval. Use Big Bang-defined pins,
+   and resolve the 1.7.0 Gateway API versus Istio tested-version question
+   rather than independently overriding it.
+4. Reconcile per-hop child package/database changes (GitLab supported upgrade
+   stops, Mattermost object-store/database compatibility, Keycloak, Harbor,
+   monitoring and other enabled packages), including independent applications
+   and dependencies. Validate each release before the next hop. Then review
+   the final Gateway API/mesh posture and C4/adopter demonstration evidence.
+
+Sources:
+- https://docs-bigbang.dso.mil/latest/docs/migration/migrating-to-bb4.0/
+- https://docs-bigbang.dso.mil/latest/docs/migration/migrating-package-values-for-bb4.0/
+- https://docs-bigbang.dso.mil/4.0.0/release-notes/
+- https://docs-bigbang.dso.mil/4.1.1/release-notes/
+- https://docs-bigbang.dso.mil/4.2.0/release-notes/
+- https://docs.rke2.io/networking/networking_services
+
+Open decisions for Corey: whether to include optional host and Rancher
+patches before the parent upgrade; exact Flux tag required per hop;
+supported CRD custody and ingress migration; stage-specific stateful
+recovery and capacity; final presentation demonstration scope. No changes
+to live resources were performed during this observation.
+
 ## 2. How we demonstrate it works
 
 1. **Documentation-first (this runbook):** the operator does not need AI or a
