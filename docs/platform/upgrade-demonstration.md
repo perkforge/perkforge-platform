@@ -58,7 +58,7 @@ and resource budget using the existing topology. Plan Gateway and HTTPRoute
 where supported and distinguish Istio-specific routes, TLS, mTLS and
 authorization from NetworkPolicy. #44/#45 own these decisions; #21 owns
 reviewable isolation views. Keep actual implementation separate and retain the
-working ingress until a reviewed cutover. #549 is still a draft.
+working ingress until a reviewed cutover. #549 is merged as the planning baseline; see the [version matrix](upgrade-version-matrix.md) and [gateway transition design](gateway-transition-design.md) for detailed proposed decisions.
 
 Sources (reviewed December 5, 2026; refresh at release selection):
 - https://docs-bigbang.dso.mil/4.2.0/release-notes/
