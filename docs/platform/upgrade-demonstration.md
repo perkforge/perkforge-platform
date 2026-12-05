@@ -146,6 +146,8 @@ Prefer Big Bang-managed networking components: Istio, Kubernetes Gateway API and
 
 ## 2. How we demonstrate it works
 
+See the [disposable rehearsal plan](upgrade-rehearsal.md) for resource options, stage gates, and evidence requirements. A merge is not execution approval.
+
 1. **Documentation-first (this runbook):** the operator does not need AI or a
    human on chat to run it. The steps, gates and evidence are written down.
 2. **One real, recorded upgrade:** prove the path on a real cluster through the
