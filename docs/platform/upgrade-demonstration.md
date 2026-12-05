@@ -16,8 +16,10 @@ stages below is authorized by this document; each needs its own approval.
 
 ## 1. The upgrade chain
 
-PerkForge upgrades bottom-up, one layer at a time, each with its own window,
-evidence and recovery:
+The layers below are ownership boundaries, not a fixed execution order.
+Before work begins, resolve a supported dependency graph for every proposed
+version hop with Corey. Separate host and application windows; do not advance
+any layer just because its newest release exists.
 
 | Layer | Owner | Demonstrated by |
 |---|---|---|
@@ -31,6 +33,50 @@ Big Bang's parent chart owns GitLab, Mattermost, Keycloak, etc. Their versions
 come **from that exact parent chart's values**, never from the latest standalone
 package tag. Take every managed pin for the target (e.g. `4.2.0` for the queued
 upgrade) from that release's rendered values.
+
+## 1a. December 5, 2026 planning review (not execution authorization)
+
+The January presentation scope is #535, #199, #83, #44, #45 and #21. Before
+coding or deployment, review the exact selected source/root and observed
+versions; never infer live state from a pin or a draft. Existing source pins
+Big Bang 3.35.1 and RKE2 v1.36.5+rke2r1. Earlier drafts report RHEL 10.2,
+Rancher 2.15.2 and Flux 2.9.5; refresh those observations before target selection.
+
+| Layer | Candidate / constraint to resolve |
+|---|---|
+| RHEL | Retain 10.2 unless the exact RKE2 support matrix and Red Hat lifecycle justify change; review kernel, SELinux, CNI prerequisites |
+| Kubernetes/RKE2 | 1.36.6 candidate; no automatic 1.37 jump; verify Rancher and Flux intersection and supported skew/hops |
+| Rancher | 2.15.4 candidate, management RKE2 1.34–1.36 supported; verify downstream support and management recovery |
+| Flux | 2.9.6 previously queued; compare supported 2.9/2.10 versions and Big Bang requirements |
+| Big Bang | Latest documented 4.2.0, primarily tested on Kubernetes 1.36 (EKS); earlier than 4.1.1 not guaranteed. Identify and rehearse supported intermediate hops and migrate 3.x values to 4.x packages/bb-common contract |
+| Networking | Big Bang 4.2.0 pins Gateway API 1.7.0-bb.0 and Istio 1.32.0 family; upstream Istio table lists 1.6.1 as built/tested. Resolve version/CRD ownership and conformance with RKE2's bundled ingress before choosing route migration and mesh enrollment |
+| Data and independent apps | Compare exact chart, database, CSI and app migrations; prove recovery paths before any promotion |
+
+Gateway API with Istio is the selected architecture direction. Big Bang 4.x
+defaults to ambient; explicitly decide enrollment, policy ownership, exposure
+and resource budget using the existing topology. Plan Gateway and HTTPRoute
+where supported and distinguish Istio-specific routes, TLS, mTLS and
+authorization from NetworkPolicy. #44/#45 own these decisions; #21 owns
+reviewable isolation views. Keep actual implementation separate and retain the
+working ingress until a reviewed cutover. #549 is still a draft.
+
+Sources (reviewed December 5, 2026; refresh at release selection):
+- https://docs-bigbang.dso.mil/4.2.0/release-notes/
+- https://docs-bigbang.dso.mil/latest/blog/big-bang-4-0/
+- https://docs-bigbang.dso.mil/4.2.0/docs/packages/core/gateway-api/
+- https://docs-bigbang.dso.mil/4.2.0/docs/configuration/gateways/
+- https://docs-bigbang.dso.mil/4.2.0/docs/configuration/network-policies/
+- https://istio.io/latest/docs/releases/supported-releases/
+- https://www.suse.com/suse-rke2/support-matrix/all-supported-versions/rke2-v1-36/
+- https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-15-4/
+- https://fluxcd.io/blog/2026/06/flux-v2.9.0/
+- https://fluxcd.io/blog/2026/10/flux-v2.10.0/
+
+**Exit from planning:** dated, verified current/target/intermediate matrix and
+dependency graph with each stage's entry/exit evidence, downtime, rollback or
+restore decision, and a human approval checkpoint. Retarget the existing queue
+drafts #536/#537/#540/#546 rather than treat them as approved isolated upgrades.
+The final sequence follows the matrix, not the order in this table.
 
 ## 2. How we demonstrate it works
 
@@ -78,7 +124,7 @@ same five sub-steps for each layer being upgraded:
    active Source and exact fresh artifact**. Move one layer at a time.
    Child suspension comes from reviewed Git values — never a manual resume of an
    individual child against contradictory values.
-4. **Verify readiness.** Flux curses ready; completed migrations; a health and
+4. **Verify readiness.** Flux resources ready; completed migrations; a health and
    capacity snapshot (`kubectl top nodes`, `kubectl top pods -A`, Longhorn
    node/volume/replica status) showing the delta from the baseline. Save the
    run evidence; missing/stale metrics mean unavailable, not zero.
